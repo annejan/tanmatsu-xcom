@@ -79,7 +79,7 @@
 
 ## Game data
 
-- Extracted with innoextract to `/tmp/claude-1000/s/189858434004/scratchpad/data/{ufo,tftd}` (scratch,
+- Extracted with innoextract to a scratch folder (scratch,
   may vanish: re-extract with `innoextract -d <dir> <exe>`).
 - UFO folders: GEODATA GEOGRAPH MAPS ROUTES SOUND TERRAIN UFOGRAPH UFOINTRO UNITS (~12 MB).
 - TFTD folders: same minus UFOINTRO, plus ANIMS (49 MB intro movies), FLOP_INT; SOUND has GM.CAT, ADLIB.CAT.
