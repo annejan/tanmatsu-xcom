@@ -165,6 +165,8 @@
   Played (TFTD, battle on GAL05 map): rulesets 18 s (debug 22 s), menu 22 s after start (debug ~25 s), no crash.
   Human: "extremely playable with sometimes sub 10 FPS but as said . . slow game . . extremely playable".
   Human: sound effects yes; music not noticed yet (check in the CI-binary test).
+- v0.1.0 (CI binary from the tag, installed on /sd/apps): starts; music heard ("Ahh yes . . there is music").
+  Then played UFO Defense on it: "was great fun !!". Next: app-repository pull request on the human's go.
 
 Scaffold: copied from tanmatsu-devilutionx 7513b14 (Makefile, CMake, sdkconfigs, partition_tables (3200K ota_0),
 metadata, LICENSES, .github, main/, badge_hid, esp_driver_ppa, port/ and shim/ as models). Slug com.annejan.openxcom,
