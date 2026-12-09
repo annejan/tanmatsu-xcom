@@ -162,6 +162,8 @@
   Battlescape AI/TileEngine/Pathfinding/sprites/Map, Engine surfaces, Text). Per-file -Os -> -O2 object cost
   measured with the release compile commands (tools: scratch script); debug (75 KB free) cannot take it.
   Measure: openxcom.log timestamps "Loading rulesets..." -> "Loading fonts..." (debug: UFO 16 s, TFTD 22 s).
+  Played (TFTD, battle on GAL05 map): rulesets 18 s (debug 22 s), menu 22 s after start (debug ~25 s), no crash.
+  Human: "extremely playable with sometimes sub 10 FPS but as said . . slow game . . extremely playable".
 
 Scaffold: copied from tanmatsu-devilutionx 7513b14 (Makefile, CMake, sdkconfigs, partition_tables (3200K ota_0),
 metadata, LICENSES, .github, main/, badge_hid, esp_driver_ppa, port/ and shim/ as models). Slug com.annejan.openxcom,
