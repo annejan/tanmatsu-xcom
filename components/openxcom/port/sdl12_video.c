@@ -40,6 +40,7 @@
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include "oxc_tanmatsu.h"
 #include "sdl12_tanmatsu.h"
 
 static char const TAG[] = "sdl-video";
@@ -63,6 +64,7 @@ static unsigned     frame_number;  // counts the frames the game has shown
 static int          back;          // index of the picture to convert into
 static bool         display_ready;
 static bool         presented;  // the game has shown a frame in this mode
+static bool         aspect_changed;  // a new picture shape, not shown yet
 
 // A palette change that is not on the panel yet, and since when. One change
 // is held back: the game often changes the palette and then draws a frame.
@@ -236,10 +238,16 @@ void sdl12_video_toggle_fps(void)
     show_fps = !show_fps;
 }
 
+
 void sdl12_video_idle(void)
 {
     // A single palette change, and no frame for 50 ms: the game is waiting
     // for a key or for a file, with the old colours still on the panel.
+    if (aspect_changed && presented) {
+        aspect_changed = false;
+        present();
+        return;
+    }
     if (palette_pending && presented && esp_timer_get_time() - palette_pending_since > 50000) {
         present();
     }
@@ -1098,13 +1106,71 @@ SDL_Rect** SDL_ListModes(SDL_PixelFormat* format, Uint32 flags)
     return list;
 }
 
-// How tall a pixel is shown, as a part of its width. The 16:10 modes up to
-// 640x400 (320x200, 480x300 and 640x400 in OpenXcom) were drawn for a 4:3
-// monitor: 1.2, so that 320x200 fills 640x480 of the panel. Other modes
-// have square pixels.
+// The picture's shape on the panel, changed with Fn + A and kept in
+// ASPECT_FILE. Square pixels unless the player chose otherwise:
+//   ASPECT_DOS     the 16:10 modes up to 640x400 (320x200, 480x300 and
+//                  640x400 in OpenXcom) as on a 4:3 monitor: pixels 1.2 times
+//                  as tall as wide, 320x200 as 640x480. As the DOS game; the
+//                  globe, which OpenXcom draws round in square pixels, is
+//                  then 20% taller than wide. Other modes: square pixels.
+//   ASPECT_SQUARE  square pixels: 320x200 as 760x475, the globe round.
+//   ASPECT_FULL    the whole panel: 320x200 as 800x475, pixels 5% wider
+//                  than tall.
+enum { ASPECT_DOS, ASPECT_SQUARE, ASPECT_FULL, ASPECT_COUNT };
+static const char* const aspect_names[ASPECT_COUNT] = {"dos", "square", "full"};
+#define ASPECT_FILE OXC_USER_DIR "/tanmatsu-display.txt"
+static int  aspect_mode = ASPECT_SQUARE;
+static bool aspect_loaded;
+
+// How tall a pixel is shown, as a part of its width.
 static float pixel_aspect_of(int width, int height)
 {
+    if (aspect_mode != ASPECT_DOS) {
+        return 1.0f;
+    }
     return (width * 10 == height * 16 && width <= 640) ? 1.2f : 1.0f;
+}
+
+static void apply_aspect(int width, int height)
+{
+    display_set_pixel_aspect(pixel_aspect_of(width, height));
+    display_set_stretch(aspect_mode == ASPECT_FULL);
+}
+
+static void load_aspect(void)
+{
+    aspect_loaded = true;
+    FILE* f = fopen(ASPECT_FILE, "r");
+    if (f == NULL) {
+        return;  // not chosen yet
+    }
+    char name[16] = "";
+    if (fgets(name, sizeof(name), f) != NULL) {
+        name[strcspn(name, "\r\n ")] = '\0';
+        for (int i = 0; i < ASPECT_COUNT; i++) {
+            if (strcmp(name, aspect_names[i]) == 0) {
+                aspect_mode = i;
+            }
+        }
+    }
+    fclose(f);
+    ESP_LOGI(TAG, "Picture shape: %s", aspect_names[aspect_mode]);
+}
+
+void sdl12_video_cycle_aspect(void)
+{
+    aspect_mode = (aspect_mode + 1) % ASPECT_COUNT;
+    ESP_LOGI(TAG, "Picture shape: %s", aspect_names[aspect_mode]);
+    if (screen != NULL && display_ready) {
+        apply_aspect(screen->w, screen->h);
+        display_relayout();
+        aspect_changed = true;  // sdl12_video_idle() shows it if the game draws nothing
+    }
+    FILE* f = fopen(ASPECT_FILE, "w");
+    if (f != NULL) {
+        fprintf(f, "%s\n", aspect_names[aspect_mode]);
+        fclose(f);
+    }
 }
 
 // Without memory for a new mode the game keeps the mode it has. It stops
@@ -1112,6 +1178,9 @@ static float pixel_aspect_of(int width, int height)
 SDL_Surface* SDL_SetVideoMode(int width, int height, int bpp, Uint32 flags)
 {
     ESP_LOGI(TAG, "Video mode %dx%d, %d bits asked for", width, height, bpp);
+    if (!aspect_loaded) {
+        load_aspect();
+    }
     // 0x0 means: the mode there is, as in SDL 1.2.
     if (width == 0 || height == 0) {
         width  = (screen != NULL && screen->pixels != NULL) ? screen->w : MAX_W;
@@ -1165,10 +1234,10 @@ SDL_Surface* SDL_SetVideoMode(int width, int height, int bpp, Uint32 flags)
         if (display_ready) {
             display_present_wait();
         }
-        display_set_pixel_aspect(pixel_aspect_of(width, height));
+        apply_aspect(width, height);
         res = display_ready ? display_set_picture_size(width, height) : display_init(width, height);
         if (res != ESP_OK && had_mode) {
-            display_set_pixel_aspect(pixel_aspect_of(screen->w, screen->h));
+            apply_aspect(screen->w, screen->h);
             display_set_picture_size(screen->w, screen->h);
         }
     }

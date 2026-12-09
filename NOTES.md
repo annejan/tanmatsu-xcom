@@ -179,6 +179,10 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
 (validator passes). yaml-cpp submodule at 0.8.0 (f732014). Writers running: mixer, gfx/video, input.
 
 ## Lessons for the skill
+- OpenXcom draws the globe round in square pixels, so the DOS 4:3 pixel shape (1.2) makes it 20% taller than
+  wide; players liked square pixels best. A runtime shape switch needs the layout redone on the present task
+  (display_relayout() flag checked in present_now) and a re-present when the game draws nothing. Source:
+  port/display.c, port/sdl12_video.c. Badge: yes. Belongs: display.md.
 
 - OpenXcom's globe without globeSurfaceCache shades every pixel in double (Cord is double): ~20 soft-float
   calls per pixel on the P4, ~250 ms a frame. The cache costs ~1.2 MB per zoom level (7 levels). Fix: the
@@ -207,3 +211,15 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
   the gc-sections trial link with yaml-cpp and libstdc++ is 2.43 MB. Link with
   `-nostartfiles -Wl,--gc-sections,-e,main,--unresolved-symbols=ignore-all` for the estimate.
   Source: this session's probe. Badge: no. Belongs: choosing.md.
+
+## Picture shape (2026-12-09)
+
+- Fn + A cycles square pixels (760x475) > full panel (800x475) > DOS 4:3 (640x480, pixels 1.2 tall); kept in
+  /sd/openxcom/user/tanmatsu-display.txt. Human: "The square pixels are sexiest" -> square is the default.
+
+## Next polish candidates
+
+- From the Fallout port (2026-12-09): an fopen of a big file costs 68 ms on FatFS with fast seek, and a
+  stat/access of a missing name about 10 ms. To check: time fopen/stat/access in the wrappers and log
+  calls of 5 ms or more. If OpenXcom reopens CAT/SET files per read, keep read handles (wrap fclose).
+  Source: annejan/tanmatsu-fallout NOTES.md, "Lessons for the skill".

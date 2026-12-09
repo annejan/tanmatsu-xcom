@@ -22,6 +22,10 @@ void sdl12_video_idle(void);
 /// Show or hide the frame rate in the corner of the picture.
 void sdl12_video_toggle_fps(void);
 
+/// The next picture shape (Fn + A): as on DOS, square pixels, the whole
+/// panel. The choice is kept on the SD card.
+void sdl12_video_cycle_aspect(void);
+
 /// How many frames the game has shown.
 unsigned sdl12_video_frame_number(void);
 

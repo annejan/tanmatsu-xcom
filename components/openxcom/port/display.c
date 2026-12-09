@@ -46,6 +46,8 @@ static size_t panel_width  = 0;
 static size_t panel_height = 0;
 
 static float  pixel_aspect = 1.0f;  // height of a picture pixel over its width
+static bool   stretch      = false; // fill the panel, each direction by itself
+static volatile bool relayout_pending = false;  // layout() before the next frame
 static float  scale        = 1.0f;  // along the picture's width
 static float  scale_tall   = 1.0f;  // along the picture's height
 static size_t blit_width  = 0;  // drawn area, in panel coordinates
@@ -80,6 +82,14 @@ void display_set_pixel_aspect(float aspect) {
     pixel_aspect = aspect;
 }
 
+void display_set_stretch(bool on) {
+    stretch = on;
+}
+
+void display_relayout(void) {
+    relayout_pending = true;
+}
+
 uint16_t* display_alloc_buffer(size_t width, size_t height) {
     size_t bytes = align_up(width * height * sizeof(uint16_t));
     return heap_caps_aligned_calloc(BUFFER_ALIGNMENT, 1, bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
@@ -93,7 +103,12 @@ static void layout(void) {
     float  fit_tall  = room_tall / (pic_height * pixel_aspect);
     scale            = fit_wide < fit_tall ? fit_wide : fit_tall;
 
-    if (ppa_client != NULL) {
+    if (ppa_client != NULL && stretch) {
+        // As wide and as tall as the panel allows, each by itself: the
+        // pixels are then as wide or as tall as that makes them.
+        scale      = floorf(fit_wide * 16.0f + 0.01f) / 16.0f;
+        scale_tall = floorf(room_tall / pic_height * 16.0f + 0.01f) / 16.0f;
+    } else if (ppa_client != NULL) {
         // The PPA scales in steps of 1/16, and each direction by itself.
         // The small amount is for a product like 200 x 1.2, which is a
         // little more than 240 in a float: the picture must not get a
@@ -298,6 +313,12 @@ static volatile bool stopped = false;
 static void present_now(const uint16_t* picture) {
     if (picture == NULL || pic_width == 0 || stopped) {
         return;
+    }
+    if (relayout_pending) {
+        // A new shape for the picture (display_relayout()): here, on the
+        // present task, so that no frame is drawn with half of it.
+        relayout_pending = false;
+        layout();
     }
 
     // With two buffers draw off screen; with one, into the visible one.

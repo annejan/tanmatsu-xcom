@@ -24,6 +24,16 @@ esp_err_t display_init(size_t width, size_t height);
 /// Only with the PPA: the CPU fallback keeps pixels square.
 void display_set_pixel_aspect(float aspect);
 
+/// Fill the panel: scale the width and the height each as far as the panel
+/// allows, whatever shape the pixels get. Off: keep the pixel shape of
+/// display_set_pixel_aspect(). Takes effect as display_set_pixel_aspect().
+/// Only with the PPA.
+void display_set_stretch(bool on);
+
+/// Apply a new display_set_pixel_aspect() or display_set_stretch() to the
+/// size there is, before the next picture is drawn. From any task.
+void display_relayout(void);
+
 /// Change the size of the pictures display_present() gets, between frames.
 esp_err_t display_set_picture_size(size_t width, size_t height);
 

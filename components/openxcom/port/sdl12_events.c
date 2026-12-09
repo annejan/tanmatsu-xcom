@@ -27,6 +27,8 @@
 //   Fn + middle space  Space
 //   Fn + F1 to F6      F7 to F12
 //   Fn + F             show the frame rate
+//   Fn + A             the picture's shape: square pixels (the globe round,
+//                      the default), the whole panel, or as on DOS (4:3)
 //
 // The badge's own Shift, Ctrl and Alt keys are the real modifiers (Ctrl
 // with a click is force fire, Alt with a click turns the unit). The volume
@@ -1014,6 +1016,10 @@ static void handle_scancode(uint32_t code)
         if (code == BSP_INPUT_SCANCODE_F) {
             sdl12_video_toggle_fps();
             return;  // its release finds nothing to undo
+        }
+        if (code == BSP_INPUT_SCANCODE_A) {
+            sdl12_video_cycle_aspect();
+            return;
         }
         for (size_t i = 0; i < sizeof(fn_keys) / sizeof(fn_keys[0]); i++) {
             if (fn_keys[i].pc == code) {

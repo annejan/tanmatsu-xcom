@@ -100,6 +100,7 @@ X-COM is a mouse game. The badge keys work as a mouse pointer.
 | Fn + middle space | Space |
 | Fn + F1 to F6 | F7 to F12 |
 | Fn + F | Show the frame rate |
+| Fn + A | Picture shape: square pixels (the globe round, the default), the whole panel, or as on DOS (4:3, the globe a bit tall). The app remembers it |
 | Ctrl + click | Force fire (battle) |
 | Alt + click | Turn the soldier (battle) |
 | Volume keys | Speaker volume |
