@@ -1,51 +1,82 @@
-Diablo for Tanmatsu
-==================
+OpenXcom for Tanmatsu
+=====================
 
-Diablo for Tanmatsu is built from DevilutionX
-(https://github.com/diasurgical/devilutionx), a source port of Diablo
-(1996, Blizzard North) and Hellfire (1997, Synergistic Software). The parts
-have these licences. LICENSES/ has every licence text; REUSE.toml and the
-SPDX header of each source file say which file is under which.
+OpenXcom for Tanmatsu is built from OpenXcom
+(https://openxcom.org, https://github.com/OpenXcom/OpenXcom), an open-source
+clone of UFO: Enemy Unknown (X-COM: UFO Defense, 1994) and X-COM: Terror
+from the Deep (1995), both by Mythos Games and MicroProse. The parts have
+these licences. LICENSES/ has every licence text; REUSE.toml and the SPDX
+header of each source file say which file is under which.
 
-1. DevilutionX (components/devilutionx/devilutionx) is copyright the
-   DevilutionX team and contributors, under the Sustainable Use License,
-   version 1.0 (LICENSES/LicenseRef-SUL-1.0.txt). It allows use, copying,
-   changes and distribution free of charge for non-commercial purposes.
-   Its PKWare compression code (3rdParty/PKWare) is copyright (c) 2003
-   Ladislav Zezula.
+The app as a whole is under the GNU General Public License, version 3 or
+later (LICENSES/GPL-3.0-or-later.txt), because OpenXcom is. Each part keeps
+its own licence. All of them allow this combination.
 
-2. The Tanmatsu port (main, components/devilutionx/port, the build files
-   and tools) is copyright (c) 2026 Anne Jan Brouwer, under the MIT licence.
-   Files shared with other Tanmatsu ports say so in their SPDX header:
-   audio_out.c and sdlog.c are BSD-2-Clause. Port files that came from the
-   author's GPL-3.0-or-later ports were relicensed to MIT by the author for
-   this port. badge_hid is copyright (c) 2025 Badge.Team, under the MIT
-   licence and the Unlicense. The SDL 1.2 headers in
-   components/devilutionx/shim come from sdl12-compat and are copyright
-   Sam Lantinga, under the zlib licence. components/esp_driver_ppa is
-   ESP-IDF v6.0.2's PPA driver, copyright Espressif Systems, under the
-   Apache License 2.0, with an addition from tanmatsu-descent (8-bit input
-   through a palette).
+1. OpenXcom (components/openxcom/OpenXcom, a git submodule) is copyright
+   2010-2019 OpenXcom Developers, under the GNU General Public License,
+   version 3 or later. Some files in it come from other projects:
+   - src/Engine/Adlib/fmopl.cpp, the Adlib FM synthesizer, is a fork of
+     MAME's fmopl.c, copyright (C) 1999, 2000 Tatsuyuki Satoh, under the
+     GNU Lesser General Public License, version 2.1 or later.
+   - src/lodepng.cpp, the PNG reader and writer, is copyright (c)
+     2005-2018 Lode Vandevenne, under the zlib licence.
+   - src/Engine/Scalers/scale2x.cpp, scale3x.cpp and scalebit.cpp are
+     copyright (C) 2001-2004 Andrea Mazzoleni, under the GNU General Public
+     License, version 2 or later.
+   - Of the hqx and xBRZ scalers, only the headers are built (the app has
+     empty versions of their functions). hqx.h and common.h are copyright
+     Maxim Stepin, Cameron Zemek and Francois Gannaz, under the GNU Lesser
+     General Public License, version 2.1 or later. xbrz.h is copyright
+     Zenju, under the GNU General Public License, version 3.
+   The app uses the parts under the GPL version 2 or later and the LGPL
+   version 2.1 or later under the GPL version 3, as those licences allow.
+   So LICENSES/ has the text of the GPL version 3 only.
 
-3. The libraries in components/devilutionx/3rdparty, as upstream
-   DevilutionX builds them:
-   - libmpq: GNU General Public License, version 2 or later
-   - SDL_audiolib: GNU Lesser General Public License, version 3 or later
-     (the GPL version 3 text it builds on is SDL_audiolib's COPYING);
-     its Speex resampler is BSD-3-Clause, its dr_wav and dr_mp3 are under
-     the Unlicense (or MIT-0)
-   - libsmackerdec: GNU Lesser General Public License, version 2.1 or later
-   - fmt and simpleini: MIT
-   - zlib: zlib licence
-   - bzip2: bzip2-1.0.6 licence
+2. yaml-cpp 0.8.0 (components/openxcom/yaml-cpp, a git submodule) is
+   copyright (c) 2008-2015 Jesse Beder, under the MIT licence.
 
-The LGPL libraries are linked statically. Their source, and the source of
-everything else in the app, is in this repository, so that anyone can
-build the app with a changed copy of them.
+3. The Tanmatsu port (main, components/openxcom/port, the build files and
+   tools) is copyright (c) 2026 Anne Jan Brouwer. The SPDX header of each
+   file gives its licence:
+   - GPL-3.0-or-later: the files written for OpenXcom only (the mixer,
+     the SDL_gfx primitives, the LBM loader, the globe shading, the SD
+     card read cache, the profiler, the stubs, the component's
+     CMakeLists.txt and linker.lf, and tools/profile_*.py).
+   - MIT: the platform layer, most of it shared with the author's other
+     Tanmatsu ports (display, panel refresh, crash log, USB mouse, the
+     SDL 1.2 core, video, events, threads and audio, oxc_tanmatsu.*,
+     main/main.c), the build files without an SPDX header, and the other
+     tools. Files that came from
+     the author's GPL-3.0-or-later ports were relicensed to MIT by the
+     author for these ports.
+   - BSD-2-Clause: audio_out.c and sdlog.c.
 
-The app does not contain game data. Diablo and Hellfire are trademarks of
-Blizzard Entertainment, which has nothing to do with this port. Use your
-own copy of the game (the CD, or the GOG release).
+4. The SDL 1.2 headers in components/openxcom/shim come from sdl12-compat
+   and are copyright (C) 1997-2026 Sam Lantinga, under the zlib licence.
+   shim/SDL_mixer.h is SDL_mixer 1.2.13's header, copyright (C) 1997-2012
+   Sam Lantinga, under the zlib licence, cut down for this port. The other
+   headers in shim (SDL_image.h, SDL_gfxPrimitives.h, execinfo.h,
+   dlfcn.h) were written for this port, under GPL-3.0-or-later.
+
+5. badge_hid (components/badge_hid) is copyright (c) 2025 Badge.Team,
+   chegewara and Espressif Systems: badge_hid_drivers.* under the MIT
+   licence, badge_hid_host.* under the Unlicense or CC0-1.0.
+
+6. components/esp_driver_ppa is ESP-IDF v6.0.2's PPA driver, copyright
+   Espressif Systems, under the Apache License 2.0, with an addition from
+   tanmatsu-descent (8-bit input through a palette).
+
+The firmware also contains ESP-IDF, the badge.team BSP (badge-bsp) and the
+other components that the ESP-IDF component manager fetches at build time
+(see dependencies.lock). They come with their own licences, mostly the
+Apache License 2.0 and the MIT licence.
+
+The app does not contain game data. Use your own copy of X-COM: UFO Defense
+or X-COM: Terror from the Deep (for example the GOG or Steam release).
+X-COM is a trademark of Take-Two Interactive Software, which has nothing to
+do with this port. OpenXcom's own data folders (common and standard), which
+the player copies to the SD card, are part of OpenXcom and have its
+licences.
 
 metadata/LICENSE, the licence file of the app repository package, is this
 text followed by the full text of every licence in LICENSES/

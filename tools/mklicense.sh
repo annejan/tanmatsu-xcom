@@ -4,8 +4,9 @@
 #
 # Writes metadata/LICENSE, the licence file that goes into the app
 # repository package with the binary: the overview (LICENSE), then the full
-# text of every licence in the binary. The Sustainable Use License, the GPL
-# and the LGPL all ask that their text travel with the program.
+# text of every licence in LICENSES/. The GPL asks that its text travel with
+# the program, and the MIT, BSD, zlib and Apache licences ask the same for
+# their notices.
 #   tools/mklicense.sh
 
 set -euo pipefail
@@ -19,9 +20,5 @@ out=metadata/LICENSE
         printf '\n\n==============================================================================\n%s\n==============================================================================\n\n' "$id"
         cat "$f"
     done
-    # The LGPL version 3 builds on the GPL version 3: its text, from
-    # SDL_audiolib.
-    printf '\n\n==============================================================================\n%s\n==============================================================================\n\n' "GPL-3.0-or-later"
-    cat components/devilutionx/3rdparty/SDL_audiolib/COPYING
 } > "$out"
 echo "$out: $(wc -c < "$out") bytes"
