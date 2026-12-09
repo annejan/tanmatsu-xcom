@@ -12,11 +12,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
-      # OpenXcom is a submodule; REUSE.toml gives their
-      # licences.
+      # The repository's own files. The submodules (OpenXcom, yaml-cpp)
+      # keep their own licence files; REUSE.toml names the licences of the
+      # parts of them that are built into the app.
       - uses: fsfe/reuse-action@v6
         with:
-          args: --include-submodules lint
+          args: lint
 
   build:
     runs-on: ubuntu-latest

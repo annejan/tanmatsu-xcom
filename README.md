@@ -41,14 +41,14 @@ openxcom/
 ```
 
 1. `common` and `standard`: OpenXcom's own data (rules, fonts, text).
-   Copy them from `components/openxcom/OpenXcom/bin` (the OpenXcom
-   submodule). They must have the same OpenXcom version as the app.
-2. In `common/Language`, remove the fonts for Japanese, Korean and Chinese
-   (the files `*_jp.png`, `*_ko.png` and `*_zh-TW.png`). In
-   `common/Language/Font.dat`, remove the `- file:` entries for these
-   files, with their `chars:` lines. Each font then has one image only.
-   This saves about 7 MB of memory. Without it, Terror from the Deep does
-   not fit.
+   Run `make assets`: it copies them from the OpenXcom submodule to
+   `build/assets`, without the Japanese, Korean and Chinese fonts
+   (`tools/mkfont.py`). Copy `build/assets/common` and
+   `build/assets/standard` to the card. They must have the same OpenXcom
+   version as the app. The full fonts take about 7 MB more memory, and
+   then Terror from the Deep does not fit.
+2. Or upload them over USB instead: `make install-assets` does the same
+   and sends them to the badge with badgelink.
 3. `UFO`: from the game folder of UFO Defense, copy the folders `GEODATA`,
    `GEOGRAPH`, `MAPS`, `ROUTES`, `SOUND`, `TERRAIN`, `UFOGRAPH`, `UNITS`
    and, if you have it, `UFOINTRO`. About 13 MB.

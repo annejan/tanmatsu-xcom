@@ -121,10 +121,23 @@ run:
 ASSETS_SRC ?= components/openxcom/OpenXcom/bin
 SD_DATA_DIR ?= /sd/openxcom
 
+# The badge's copy of OpenXcom's common/ and standard/: Font.dat without the
+# Japanese, Korean and Chinese sheets, which take 7.5 MB of PSRAM
+# (tools/mkfont.py), and without those sheets' PNGs.
+ASSETS_OUT ?= build/assets
+
+.PHONY: assets
+assets:
+	rm -rf $(ASSETS_OUT)
+	mkdir -p $(ASSETS_OUT)
+	cp -r $(ASSETS_SRC)/common $(ASSETS_SRC)/standard $(ASSETS_OUT)/
+	rm -f $(ASSETS_OUT)/common/Language/Font*_jp.png $(ASSETS_OUT)/common/Language/Font*_ko.png $(ASSETS_OUT)/common/Language/Font*_zh-TW.png
+	tools/mkfont.py $(ASSETS_SRC)/common/Language/Font.dat $(ASSETS_OUT)/common/Language/Font.dat
+
 .PHONY: install-assets
-install-assets:
-	tools/upload_tree.sh $(ASSETS_SRC)/common $(SD_DATA_DIR)/common
-	tools/upload_tree.sh $(ASSETS_SRC)/standard $(SD_DATA_DIR)/standard
+install-assets: assets
+	tools/upload_tree.sh $(ASSETS_OUT)/common $(SD_DATA_DIR)/common
+	tools/upload_tree.sh $(ASSETS_OUT)/standard $(SD_DATA_DIR)/standard
 
 # Preparation
 
