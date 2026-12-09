@@ -137,6 +137,18 @@ set_property(SOURCE ${game_srcs} ${yaml_srcs} APPEND PROPERTY COMPILE_OPTIONS -O
 set(hot_srcs ${game_srcs})
 list(FILTER hot_srcs INCLUDE REGEX "/src/(Engine/[^/]*|Geoscape/Globe|Battlescape/Map|Battlescape/Camera|Battlescape/TileEngine|Battlescape/Pathfinding)\\.cpp$")
 #set_property(SOURCE ${hot_srcs} APPEND PROPERTY COMPILE_OPTIONS -O2)
+# The release build has about 210 KB more room than the debug build (no log
+# strings, no crash record): there the code that the profile and the
+# playtests found slow is built for speed. The yaml-cpp parser (16-22 s of
+# rulesets at start-up, build 4), the alien turn (AI, line of sight,
+# pathfinding) and the sprite drawing of the battlescape, and the surfaces.
+# Measured cost before the linker drops unused code: about 135 KB. The emitter
+# (saves) and the menus stay small.
+if(OXC_RELEASE)
+    set(fast_srcs ${game_srcs} ${yaml_srcs})
+    list(FILTER fast_srcs INCLUDE REGEX "/yaml-cpp/src/(scanner|scantoken|scanscalar|scantag|singledocparser|nodebuilder|node_data|exp|parser|regex_yaml|convert|stream|tag|memory|simplekey|node|directives)\\.cpp$|/src/Battlescape/(AIModule|TileEngine|Pathfinding|UnitSprite|Map|ProjectileFlyBState|UnitWalkBState|Projectile|Camera)\\.cpp$|/src/Engine/(Surface|SurfaceSet|Screen|Palette|InteractiveSurface)\\.cpp$|/src/Interface/Text\\.cpp$")
+    set_property(SOURCE ${fast_srcs} APPEND PROPERTY COMPILE_OPTIONS -O2)
+endif()
 set_property(SOURCE ${port_srcs} APPEND PROPERTY COMPILE_OPTIONS -O2)
 
 # main() is upstream's entry; ESP-IDF's is app_main(). port/oxc_tanmatsu.cpp

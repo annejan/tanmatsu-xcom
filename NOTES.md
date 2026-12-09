@@ -158,6 +158,10 @@
   geoscape; battle 15-30 fps; PSRAM 3.4 MB free in battle (6.8 MB on the globe). openxcom.log: "Bad node in RMP
   file: ROUTES/TRITON.RMP Node #2 is outside map boundaries" (upstream data warning, harmless).
   Human: "it felt good . . a bit slow .. but it's a slow game so that's OK".
+- Release build R1 (3,136,864 B, 4% free): -O2 for 32 files in the release build only (yaml-cpp parser,
+  Battlescape AI/TileEngine/Pathfinding/sprites/Map, Engine surfaces, Text). Per-file -Os -> -O2 object cost
+  measured with the release compile commands (tools: scratch script); debug (75 KB free) cannot take it.
+  Measure: openxcom.log timestamps "Loading rulesets..." -> "Loading fonts..." (debug: UFO 16 s, TFTD 22 s).
 
 Scaffold: copied from tanmatsu-devilutionx 7513b14 (Makefile, CMake, sdkconfigs, partition_tables (3200K ota_0),
 metadata, LICENSES, .github, main/, badge_hid, esp_driver_ppa, port/ and shim/ as models). Slug com.annejan.openxcom,
