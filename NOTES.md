@@ -169,6 +169,8 @@
   Then played UFO Defense on it: "was great fun !!".
 - App repository: Nicolai-Electronics/app-repository#260 "Add OpenXcom 0.1.0" (branch add-openxcom-0.1.0 on
   annejan/app-repository), verify_metadata and license/cla pass.
+- v0.2.0 (square pixels default, Fn + A): CI binary checked on the badge, human: "not just OK . . perfect".
+  Pushed to the same branch; #260 retitled "Add OpenXcom 0.2.0".
 
 Scaffold: copied from tanmatsu-devilutionx 7513b14 (Makefile, CMake, sdkconfigs, partition_tables (3200K ota_0),
 metadata, LICENSES, .github, main/, badge_hid, esp_driver_ppa, port/ and shim/ as models). Slug com.annejan.openxcom,
