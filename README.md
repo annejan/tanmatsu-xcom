@@ -18,7 +18,7 @@ Status, version 0.1.0, played on a Tanmatsu:
   runs at 15 to 30.
 - Not tested yet: long play, a full UFO battle, saved games over many
   sessions.
-- Not in the app repository yet.
+- In the app repository: [pull request #260](https://github.com/Nicolai-Electronics/app-repository/pull/260) (open).
 
 This is a port, not a copy of the game: bring your own game data.
 

@@ -166,7 +166,9 @@
   Human: "extremely playable with sometimes sub 10 FPS but as said . . slow game . . extremely playable".
   Human: sound effects yes; music not noticed yet (check in the CI-binary test).
 - v0.1.0 (CI binary from the tag, installed on /sd/apps): starts; music heard ("Ahh yes . . there is music").
-  Then played UFO Defense on it: "was great fun !!". Next: app-repository pull request on the human's go.
+  Then played UFO Defense on it: "was great fun !!".
+- App repository: Nicolai-Electronics/app-repository#260 "Add OpenXcom 0.1.0" (branch add-openxcom-0.1.0 on
+  annejan/app-repository), verify_metadata and license/cla pass.
 
 Scaffold: copied from tanmatsu-devilutionx 7513b14 (Makefile, CMake, sdkconfigs, partition_tables (3200K ota_0),
 metadata, LICENSES, .github, main/, badge_hid, esp_driver_ppa, port/ and shim/ as models). Slug com.annejan.openxcom,
