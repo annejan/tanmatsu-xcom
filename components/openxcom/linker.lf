@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Anne Jan Brouwer
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# OpenXcom's and yaml-cpp's static data without start values go to PSRAM, so
+# internal RAM stays free for ESP-IDF and the panel driver.
+# Needs CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y.
+#
+# ESP-IDF's own extram_bss scheme lives in esp_wifi's linker.lf, which is only
+# part of the build when Wi-Fi is, so this component brings its own.
+#
+# The port's own files keep their static data in internal RAM: the audio
+# blocks and the mixer, the display state, the input state, the log and the
+# crash record. A name here is the name of a source file without its ending,
+# and stands for that one file only.
+
+[scheme:oxc_extram_bss]
+entries:
+    bss -> extern_ram
+    common -> extern_ram
+
+[mapping:openxcom]
+archive: libopenxcom.a
+entries:
+    if ESP_ALLOW_BSS_SEG_EXTERNAL_MEMORY = y:
+        * (oxc_extram_bss)
+        audio_out (default)
+        crashlog (default)
+        display (default)
+        oxc_tanmatsu (default)
+        panel_refresh (default)
+        sdl12_audio (default)
+        sdl12_core (default)
+        sdl12_events (default)
+        sdl12_mixer (default)
+        sdl12_thread (default)
+        sdl12_video (default)
+        sdl_gfx (default)
+        sdlog (default)
+        usb_mouse (default)

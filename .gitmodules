@@ -1,0 +1,6 @@
+[submodule "components/openxcom/OpenXcom"]
+	path = components/openxcom/OpenXcom
+	url = https://github.com/OpenXcom/OpenXcom.git
+[submodule "components/openxcom/yaml-cpp"]
+	path = components/openxcom/yaml-cpp
+	url = https://github.com/jbeder/yaml-cpp.git

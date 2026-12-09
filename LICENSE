@@ -1,0 +1,52 @@
+Diablo for Tanmatsu
+==================
+
+Diablo for Tanmatsu is built from DevilutionX
+(https://github.com/diasurgical/devilutionx), a source port of Diablo
+(1996, Blizzard North) and Hellfire (1997, Synergistic Software). The parts
+have these licences. LICENSES/ has every licence text; REUSE.toml and the
+SPDX header of each source file say which file is under which.
+
+1. DevilutionX (components/devilutionx/devilutionx) is copyright the
+   DevilutionX team and contributors, under the Sustainable Use License,
+   version 1.0 (LICENSES/LicenseRef-SUL-1.0.txt). It allows use, copying,
+   changes and distribution free of charge for non-commercial purposes.
+   Its PKWare compression code (3rdParty/PKWare) is copyright (c) 2003
+   Ladislav Zezula.
+
+2. The Tanmatsu port (main, components/devilutionx/port, the build files
+   and tools) is copyright (c) 2026 Anne Jan Brouwer, under the MIT licence.
+   Files shared with other Tanmatsu ports say so in their SPDX header:
+   audio_out.c and sdlog.c are BSD-2-Clause. Port files that came from the
+   author's GPL-3.0-or-later ports were relicensed to MIT by the author for
+   this port. badge_hid is copyright (c) 2025 Badge.Team, under the MIT
+   licence and the Unlicense. The SDL 1.2 headers in
+   components/devilutionx/shim come from sdl12-compat and are copyright
+   Sam Lantinga, under the zlib licence. components/esp_driver_ppa is
+   ESP-IDF v6.0.2's PPA driver, copyright Espressif Systems, under the
+   Apache License 2.0, with an addition from tanmatsu-descent (8-bit input
+   through a palette).
+
+3. The libraries in components/devilutionx/3rdparty, as upstream
+   DevilutionX builds them:
+   - libmpq: GNU General Public License, version 2 or later
+   - SDL_audiolib: GNU Lesser General Public License, version 3 or later
+     (the GPL version 3 text it builds on is SDL_audiolib's COPYING);
+     its Speex resampler is BSD-3-Clause, its dr_wav and dr_mp3 are under
+     the Unlicense (or MIT-0)
+   - libsmackerdec: GNU Lesser General Public License, version 2.1 or later
+   - fmt and simpleini: MIT
+   - zlib: zlib licence
+   - bzip2: bzip2-1.0.6 licence
+
+The LGPL libraries are linked statically. Their source, and the source of
+everything else in the app, is in this repository, so that anyone can
+build the app with a changed copy of them.
+
+The app does not contain game data. Diablo and Hellfire are trademarks of
+Blizzard Entertainment, which has nothing to do with this port. Use your
+own copy of the game (the CD, or the GOG release).
+
+metadata/LICENSE, the licence file of the app repository package, is this
+text followed by the full text of every licence in LICENSES/
+(tools/mklicense.sh).
