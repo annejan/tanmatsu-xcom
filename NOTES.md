@@ -189,10 +189,11 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
 - OpenXcom's globe without globeSurfaceCache shades every pixel in double (Cord is double): ~20 soft-float
   calls per pixel on the P4, ~250 ms a frame. The cache costs ~1.2 MB per zoom level (7 levels). Fix: the
   shader body in float via a configure-time patch (string(REPLACE) of two lines, FATAL_ERROR if not found).
-  Source: profile build 3, port/globe_shade.inc. Badge: profile yes, fix not yet played. Belongs: symptoms.md.
+  Source: port/globe_shade.inc, f8f1619. Badge: yes, the globe went from ~4 to 7-27 fps (host test: 0 of 1.8 M
+  pixels differ). Belongs: symptoms.md.
 - Engine-wide SD speed-up without touching the engine: --wrap=sdmmc_read_sectors (diskio_sdmmc.c calls it
   across objects) with a 16 KB-line read cache; stat/open dir walks and 512-byte ifstream reads hit it.
-  Source: port/sdcache.c. Badge: not yet measured. Belongs: storage-memory.md.
+  Source: port/sdcache.c, f8f1619. Badge: yes, UFO start-up 52 s -> 26 s. Belongs: storage-memory.md.
 
 - ESP-IDF 6.0.2's riscv32-esp-elf libstdc++ (GCC 15.2) defaults shared_ptr to _S_mutex: each control block gets a
   pthread mutex via pthread_mutex_init (malloc + xSemaphoreCreateMutex), and the destructor calls
@@ -200,7 +201,7 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
   destructor crashes on a garbage handle (Load access fault in xQueueSemaphoreTake). Fix:
   `$<$<COMPILE_LANGUAGE:CXX>:-D_GLIBCXX_HAVE_ATOMIC_LOCK_POLICY>` for the component -> _S_atomic, no mutex.
   Check: `nm -C application.elf | grep -c 'Lock_policy)1'` is 0. Source: tanmatsu-xcom build 1 crash log,
-  components/openxcom/CMakeLists.txt. Badge: yes (crash), fix not yet played. Belongs: symptoms.md, scaffold.md.
+  components/openxcom/CMakeLists.txt, f8f1619. Badge: yes, crash gone since build 2. Belongs: symptoms.md, scaffold.md.
 
 - Scout 3 measured OpenXcom heap natively (32-bit): UFO 38.5/46.2/44-47 MiB menu/geo/battle; real SDL_mixer stores
   sounds at 22 kHz s16 stereo (11.7 MB). An own Mix_* that keeps u8 11025 mono chunks, -globeSurfaceCache false
@@ -214,6 +215,29 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
   `-nostartfiles -Wl,--gc-sections,-e,main,--unresolved-symbols=ignore-all` for the estimate.
   Source: this session's probe. Badge: no. Belongs: choosing.md.
 
+- An SDL 1.2 shim that gives every 8-bit surface its own 256-colour palette (1 KB) wastes megabytes in an engine
+  with thousands of sprite surfaces (OpenXcom: one surface per sprite frame). Interned, refcounted palettes
+  (FNV hash; SDL_SetColors on a shared one builds the new colours on the stack and swaps) saved ~6 MB in Terror
+  from the Deep: PSRAM free at fonts 0.86 MB -> ~7 MB. The screen and image-loaded surfaces keep a private
+  palette (the game writes colour 255 into them). Source: port/sdl12_video.c palette_find/palette_release,
+  f8f1619. Badge: yes. Belongs: storage-memory.md.
+- A data file's font or language sheets can be the biggest memory item: OpenXcom loads every glyph sheet that
+  Font.dat names at start-up; the Japanese, Korean and Chinese sheets are 7.5 MB in PSRAM. Ship a build step that
+  trims them (tools/mkfont.py, `make assets`) rather than telling players to edit the file. Source: cdd3795.
+  Badge: yes (TFTD needs it). Belongs: storage-memory.md.
+- TFTD's D0.LBM needs an IFF PBM/ILBM loader that SDL_image would give on a PC: port/img_lbm.c (ByteRun1, CMAP,
+  masking 2), host-tested against all 61 LBMs. Symptom without it: "No image loader" on the error screen. Source:
+  f8f1619. Badge: yes. Belongs: symptoms.md.
+- `reuse --include-submodules lint` fails on a big upstream that is not REUSE-clean (OpenXcom + yaml-cpp: 767
+  files without licence info: DLLs, shaders, installer, CC-BY-SA art, gtest). CI runs plain `reuse lint`, and
+  REUSE.toml names the licences of the submodule parts that are built in; release.md's "--include-submodules
+  passes" step does not fit such ports. Source: .github/workflows/build.yml, cdd3795. Badge: no. Belongs:
+  release.md.
+- Release build: -O2 on 32 hot upstream files (yaml-cpp scanner/parser, battlescape AI/TileEngine/Pathfinding,
+  Engine/Surface) with the rest at -Os: rulesets 22 s -> 18 s, still 4% free in the 3200K slot. Pick the files by
+  measuring each one's -O2 size cost (per-object compile, size delta). Source: components/openxcom/CMakeLists.txt
+  fast_srcs, eef2a8d. Badge: yes ("extremely playable"). Belongs: scaffold.md (size).
+
 ## Picture shape (2026-12-09)
 
 - Fn + A cycles square pixels (760x475) > full panel (800x475) > DOS 4:3 (640x480, pixels 1.2 tall); kept in
@@ -225,3 +249,6 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
   stat/access of a missing name about 10 ms. To check: time fopen/stat/access in the wrappers and log
   calls of 5 ms or more. If OpenXcom reopens CAT/SET files per read, keep read handles (wrap fclose).
   Source: annejan/tanmatsu-fallout NOTES.md, "Lessons for the skill".
+- Bluetooth LE pads (badgeteam/esp32-component-ble-hid-host, from the Tanmatsu HID session 2026-12-10): costs
+  ~640K flash, +21K static internal RAM, ~45K internal heap. Does not fit now: the release build has 139K free in
+  the 3200K slot and the game runs with ~48 KB internal RAM free. Only with a bigger ota_0 and an internal-RAM cut.
