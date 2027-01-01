@@ -254,6 +254,11 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
   saved game goes out as one large string from PSRAM.
 - tools/keys.txt (debug build, port/badge_script.c) plays the game; its step "cardtest" fills the internal RAM for a
   moment, and writes and reads a file three times.
+- On the badge, by script (2027-01-01, build 41808d0): all 12 pictures as expected, 20 to 30 a second, 64 KB of
+  internal RAM free, no 0x106. The first cardtest is a real PASS: with 102400 bytes taken, malloc(512) gave
+  0x30100240 in the SPM, on a 64-byte boundary, and 3 of 3 files were written and read right. Later in the run the
+  SPM was in use and the cardtest shows nothing. The release build draws about 30 pictures a second at volume 0.
+
 
 ## Next polish candidates
 
