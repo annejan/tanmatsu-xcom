@@ -103,7 +103,7 @@ X-COM is a mouse game. The badge keys work as a mouse pointer.
 | Fn + A | Picture shape: square pixels (the globe round, the default), the whole panel, or as on DOS (4:3, the globe a bit tall). The app remembers it |
 | Ctrl + click | Force fire (battle) |
 | Alt + click | Turn the soldier (battle) |
-| Volume keys | Speaker volume |
+| Volume keys | Speaker volume, until you leave the game. It starts at the volume that is set in the launcher |
 | Power button | Leave the game |
 
 The other keys are the game's own keyboard keys, as on a PC. A USB mouse
@@ -148,6 +148,9 @@ a crash report for the next start. The release build has none of this, and
 builds the slow parts of the game (yaml-cpp, the battle AI and the
 drawing) for speed.
 
+The debug build also plays by itself when there is a file
+`/sd/openxcom/keys.txt` (`tools/keys.txt`, `port/badge_script.h`).
+
 ## How it works
 
 - OpenXcom and yaml-cpp 0.8.0 are submodules and are not changed. The
@@ -173,7 +176,7 @@ later, because OpenXcom is.
 | In OpenXcom: Scale2x and Scale3x | GPL-2.0-or-later |
 | In OpenXcom: LodePNG | Zlib |
 | yaml-cpp (`components/openxcom/yaml-cpp`) | MIT |
-| The port (`main`, `components/openxcom/port`, build files, tools) | GPL-3.0-or-later or MIT, per file; `audio_out.c` and `sdlog.c` BSD-2-Clause |
+| The port (`main`, `components/openxcom/port`, build files, tools) | GPL-3.0-or-later or MIT, per file; `audio_out.c`, `sdlog.c` and `launcher_volume.c` BSD-2-Clause |
 | SDL 1.2 and SDL_mixer headers (`components/openxcom/shim`, from sdl12-compat) | Zlib |
 | PPA driver (`components/esp_driver_ppa`, ESP-IDF's with an addition) | Apache-2.0 |
 | badge_hid | MIT, and Unlicense or CC0-1.0 |

@@ -30,6 +30,7 @@ path = [
     "CMakeLists.txt",
     "Makefile",
     "esp_idf_project_configuration.json",
+    "CHANGELOG.md",
     "README.md",
     "NOTES.md",
     "REUSE.toml",

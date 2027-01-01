@@ -34,6 +34,7 @@
 #include "display.h"
 #include "driver/ppa.h"
 #include "esp_attr.h"
+#include "esp_cache.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_memory_utils.h"
@@ -226,6 +227,26 @@ static void present(void)
     stat_present_us += esp_timer_get_time() - t1;
 #endif
 }
+
+#ifndef OXC_RELEASE
+bool sdl12_video_dump(const char* path)
+{
+    if (path == NULL || screen == NULL || !presented) {
+        return path == NULL && presented;
+    }
+    const Uint16* picture = pictures[back ^ 1];
+    const size_t  bytes   = (size_t)screen->w * screen->h * sizeof(Uint16);
+    // The PPA wrote these pixels: the CPU's cache may hold older ones.
+    esp_cache_msync((void*)picture, (bytes + 63) & ~(size_t)63, ESP_CACHE_MSYNC_FLAG_DIR_M2C);
+    FILE* f = fopen(path, "wb");
+    if (f == NULL) {
+        return false;
+    }
+    bool ok = fprintf(f, "%d %d\n", screen->w, screen->h) > 0;
+    ok      = fwrite(picture, 1, bytes, f) == bytes && ok;
+    return fclose(f) == 0 && ok;
+}
+#endif
 
 void sdl12_video_size(int* w, int* h)
 {

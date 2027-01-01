@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2027 Anne Jan Brouwer
+# SPDX-License-Identifier: CC0-1.0
+# X-COM played by nobody: copy to /sd/openxcom/keys.txt and start the debug build. The app renames it at the start.
+# <seconds after the first picture> <step> [a] [b]: port/badge_script.h; the pointer goes in the game's 320x200.
+# The settings and saved games of such a run are in /sd/openxcom/user-keys, not in user. It plays UFO Defense.
+# The rules take about 25 s to load.
+# The card with the internal RAM full, here while the RAM for small blocks may still be free; later steps repeat it
+1 cardtest
+40 shot
+41 cardtest
+44 move -400 -400
+45 move 110 100
+# New Game, Beginner, a base in Africa, its name
+46 left
+48 1c
+53 move 33 -23
+54 left
+56 1e
+57 shot
+58 1c
+# Quick save, a minute a second, quick load: the clock goes back
+61 3f
+66 shot
+67 cardtest
+70 move 150 42
+71 left
+76 shot
+77 43
+83 shot
+# The menu, Abandon Game, OK
+85 01
+87 move -400 -400
+88 move 130 105
+89 left
+91 1c
+# New Battle, OK, the briefing, the soldiers' things
+95 shot
+96 move 80 -5
+97 left
+100 shot
+101 1c
+110 shot
+111 1c
+118 shot
+119 01
+# "Turn 1", the battle
+125 1c
+128 shot
+129 cardtest
+# The menu, Abandon Game, OK, Quit
+132 01
+134 move -400 -400
+135 move 160 105
+136 shot
+137 left
+139 1c
+144 shot
+145 move 50 51
+146 left

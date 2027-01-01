@@ -65,9 +65,11 @@ endif()
 # usb_mouse.c, from tanmatsu-devilutionx).
 set(port_srcs
     port/audio_out.c
+    port/badge_script.c
     port/crashlog.c
     port/display.c
     port/img_lbm.c
+    port/launcher_volume.c
     port/oxc_stubs.cpp
     port/oxc_tanmatsu.cpp
     port/panel_refresh.c
@@ -88,7 +90,7 @@ idf_component_register(
     SRCS ${game_srcs} ${yaml_srcs} ${port_srcs}
     INCLUDE_DIRS port
     PRIV_INCLUDE_DIRS shim ${YAML}/include
-    PRIV_REQUIRES badge-bsp badge_hid esp_driver_i2s esp_driver_ppa esp_lcd esp_mm esp_pm esp_timer esp_app_format pthread sdmmc
+    PRIV_REQUIRES badge-bsp badge_hid esp_driver_i2s esp_driver_ppa esp_lcd esp_mm esp_pm esp_timer esp_app_format nvs_flash pthread sdmmc
     LDFRAGMENTS linker.lf
 )
 

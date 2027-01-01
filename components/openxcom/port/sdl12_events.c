@@ -39,6 +39,7 @@
 
 #include <SDL.h>
 
+#include <stdatomic.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -554,6 +555,16 @@ static void clamp_mouse(void)
     if (mouse_x >= w) mouse_x = w - 1;
     if (mouse_y >= h) mouse_y = h - 1;
 }
+
+#ifndef OXC_RELEASE
+static atomic_int script_dx, script_dy;  // since the last SDL_PumpEvents()
+
+void sdl12_events_script_move(int dx, int dy)
+{
+    atomic_fetch_add(&script_dx, dx);
+    atomic_fetch_add(&script_dy, dy);
+}
+#endif
 
 // A new video mode: the pointer starts in the middle of it.
 static void follow_mode(void)
@@ -1216,6 +1227,9 @@ void SDL_PumpEvents(void)
     }
     if (queue_count < QUEUE_SIZE - 16) {
         poll_mouse();
+#ifndef OXC_RELEASE
+        move_mouse(atomic_exchange(&script_dx, 0), atomic_exchange(&script_dy, 0));
+#endif
         arrow_step();
         repeat_wheel();
     }

@@ -29,6 +29,15 @@ void sdl12_video_cycle_aspect(void);
 /// How many frames the game has shown.
 unsigned sdl12_video_frame_number(void);
 
+#ifndef OXC_RELEASE
+/// For badge_script.c: write the last picture, a line "width height" and then
+/// the RGB565 pixels. With NULL it only tells whether the game showed one.
+bool sdl12_video_dump(const char* path);
+
+/// For badge_script.c: a mouse moved. From any task.
+void sdl12_events_script_move(int dx, int dy);
+#endif
+
 /// Stop taking the badge's input events, so that somebody else can read
 /// them (the error screen).
 void sdl12_events_stop(void);

@@ -18,7 +18,9 @@
 #include <unistd.h>
 
 #include "audio_out.h"
+#include "badge_script.h"
 #include "bsp/device.h"
+#include "bsp/input.h"
 #include "crashlog.h"
 #include "display.h"
 #include "profiler.h"
@@ -63,23 +65,28 @@ static std::atomic<bool> exiting;
 
 extern "C" __attribute__((noreturn)) void __wrap_exit(int status);
 
+// The settings and the saved games. A run by a script (badge_script.h) has a
+// folder of its own, next to the player's.
+static const char* user_dir = OXC_USER_DIR;
+
 static void game_task(void* arg)
 {
     (void)arg;
     ESP_LOGI(TAG, "Starting OpenXcom, data in %s", OXC_DATA_DIR);
     sdlog_flush();
     // CrossPlatform::getHome() asks $HOME, also when -user is given.
-    mkdir(OXC_USER_DIR, 0777);
-    setenv("HOME", OXC_USER_DIR, 1);
+    mkdir(user_dir, 0777);
+    setenv("HOME", user_dir, 1);
     // The display is the game's base resolution: OpenXcom draws 320x200 in
     // 8 bits, and the PPA scales it (port/sdl12_video.c). No zoom on the CPU.
     static char a0[] = "openxcom";
     static char a1[] = "-data";
     static char a2[] = OXC_DATA_DIR "/";
     static char a3[] = "-user";
-    static char a4[] = OXC_USER_DIR "/";
+    static char a4[64];
+    snprintf(a4, sizeof(a4), "%s/", user_dir);
     static char a5[] = "-cfg";
-    static char a6[] = OXC_USER_DIR "/";
+    char* const a6 = a4;
     static char a7[] = "-displayWidth";
     static char a8[] = "320";
     static char a9[] = "-displayHeight";
@@ -208,6 +215,13 @@ void oxc_tanmatsu_start(void (*show_error_function)(const char* message))
     ESP_LOGI(TAG, "Build %s, ELF %s", esp_app_get_description()->version, sha);
 
     sdcache_init();
+
+#ifndef OXC_RELEASE
+    badge_script_t script = {OXC_DATA_DIR, nullptr, sdl12_video_dump, sdl12_events_script_move};
+    if (bsp_input_get_queue(&script.events) == ESP_OK && badge_script_start(&script)) {
+        user_dir = OXC_USER_DIR "-keys";
+    }
+#endif
 
     BaseType_t res = xTaskCreatePinnedToCoreWithCaps(game_task, "oxc-game", GAME_STACK_SIZE, nullptr, 5, &game_handle,
                                                      0, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);

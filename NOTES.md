@@ -243,6 +243,18 @@ main/main.c (checks common/Resources, standard/xcom1, UFO|TFTD/GEODATA), sdkconf
 - Fn + A cycles square pixels (760x475) > full panel (800x475) > DOS 4:3 (640x480, pixels 1.2 tall); kept in
   /sd/openxcom/user/tanmatsu-display.txt. Human: "The square pixels are sexiest" -> square is the default.
 
+## 0.2.1: the card's buffers and the launcher's volume (2027-01-01)
+
+- FatFs takes a sector buffer of 512 bytes for each open file. With plain malloc() it stays internal, and when the
+  main internal RAM has no such block it lands in the SPM at 0x30100000, where the SD driver refuses the transfer
+  (0x106) when the buffer is on a 64-byte boundary. CONFIG_FATFS_ALLOC_PREFER_EXTRAM=y puts it in PSRAM. Here it
+  can only show in writes: the read cache (port/sdcache.c) copies short reads out of its own lines.
+- The game's own file buffers are no danger: a std::ofstream or std::ifstream of this toolchain has a buffer of 128
+  bytes (basic_filebuf's constructor in picolibc's libstdc++.a), so it never hands a whole sector to the card, and a
+  saved game goes out as one large string from PSRAM.
+- tools/keys.txt (debug build, port/badge_script.c) plays the game; its step "cardtest" fills the internal RAM for a
+  moment, and writes and reads a file three times.
+
 ## Next polish candidates
 
 - From the Fallout port (2026-12-09): an fopen of a big file costs 68 ms on FatFS with fast seek, and a

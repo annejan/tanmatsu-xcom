@@ -12,7 +12,9 @@
 #include "bsp/display.h"
 #include "bsp/input.h"
 #include "bsp/storage.h"
+#include "audio_out.h"
 #include "crashlog.h"
+#include "launcher_volume.h"
 #include "esp_log.h"
 #include "esp_system.h"
 #include "freertos/FreeRTOS.h"
@@ -154,6 +156,10 @@ void app_main(void) {
         ESP_LOGE(TAG, "Failed to initialize BSP: %s", esp_err_to_name(res));
         return;
     }
+
+    // The volume that the player set in the launcher. The keys change it for as
+    // long as the game runs.
+    audio_set_volume(launcher_volume());
 
     if (mount_sd_card() != ESP_OK) {
         fatal_message("No SD card found.\n\nOpenXcom keeps its game data, settings\nand saved games on the SD card.");
